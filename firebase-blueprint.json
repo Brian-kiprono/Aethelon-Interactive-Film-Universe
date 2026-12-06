@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Explorer identity profile without sensitive contact PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "favoriteWorldIds": {
+          "type": "array",
+          "description": "Bounded list of favorite world IDs (max 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "favoriteWorldIds", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated private account metadata containing PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "WorldProgress": {
+      "title": "WorldProgress",
+      "description": "Per-world exploration discoveries, activated events, and story chapters for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "worldId": {
+          "type": "string",
+          "enum": [
+            "last-frontier",
+            "forgotten-kingdom",
+            "city-never-sleeps",
+            "silent-ocean",
+            "final-hour"
+          ]
+        },
+        "discoveredIds": {
+          "type": "array",
+          "description": "Discovered lore objects, characters, and landmarks (max 25)."
+        },
+        "activatedEventIds": {
+          "type": "array",
+          "description": "Triggered world environmental events (max 10)."
+        },
+        "completedChapterIds": {
+          "type": "array",
+          "description": "Unlocked narrative chapters (max 10)."
+        },
+        "visited": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "worldId",
+        "discoveredIds",
+        "activatedEventIds",
+        "completedChapterIds",
+        "visited",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Synchronized audio, graphics quality, and accessibility preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quality": {
+          "type": "string",
+          "enum": ["low", "balanced", "high"]
+        },
+        "masterVolume": {
+          "type": "number"
+        },
+        "musicVolume": {
+          "type": "number"
+        },
+        "ambientVolume": {
+          "type": "number"
+        },
+        "effectsVolume": {
+          "type": "number"
+        },
+        "muted": {
+          "type": "boolean"
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "quality",
+        "masterVolume",
+        "musicVolume",
+        "ambientVolume",
+        "effectsVolume",
+        "muted",
+        "reducedMotion",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated private account info (email PII) restricted strictly to owner."
+    },
+    "/users/{userId}/progress/{worldId}": {
+      "schema": { "$ref": "#/entities/WorldProgress" },
+      "description": "User exploration discoveries and narrative state per cinematic world."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User graphics, audio, and accessibility preferences."
+    }
+  }
+}

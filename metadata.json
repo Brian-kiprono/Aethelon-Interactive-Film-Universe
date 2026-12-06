@@ -1,0 +1,6 @@
+{
+  "name": "Aethelon — Interactive Film Universe",
+  "description": "Enter five original cinematic 3D worlds, uncover atmospheric narratives, and explore living film environments in real time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

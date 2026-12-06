@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny all storage reads/writes unless explicitly permitted
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // User-scoped optional media/snapshot exports (max 5MB, images only)
+    match /users/{userId}/captures/{fileName} {
+      allow read: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId
+        && fileName.matches('^[a-zA-Z0-9_\\-]+\\.(webp|png|jpg)$')
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(webp|png|jpeg)');
+    }
+  }
+}
